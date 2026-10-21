@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import contactsService from './contacts.service';
 import {
   contactsPaginationSchema,
+  contactsSearchSchema,
   createContactSchema,
   updateContactSchema,
 } from './contacts.schemas';
@@ -20,6 +21,23 @@ class ContactController {
     const data = contactsPaginationSchema.parse(req.query);
 
     const result = await this.contactService.list(req.user!.id, data);
+
+    return res.status(200).json({
+      success: true,
+      data: result.items,
+      pagination: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+      },
+    });
+  }
+
+  async search(req: AuthRequest, res: Response) {
+    const data = contactsSearchSchema.parse(req.query);
+
+    const result = await this.contactService.search(req.user!.id, data);
 
     return res.status(200).json({
       success: true,

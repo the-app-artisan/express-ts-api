@@ -1,24 +1,28 @@
-import { prisma } from '../../lib/prisma';
+import { prisma, Prisma } from '../../lib/prisma';
 import type {
   ContactsPaginationInput,
+  ContactsSearchInput,
   CreateContactInput,
   UpdateContactInput,
 } from './contacts.schemas';
 
 class ContactService {
-  async list(userId: number, pagination: ContactsPaginationInput) {
+  private async getPaginatedContacts(
+    where: Prisma.ContactWhereInput,
+    pagination: ContactsPaginationInput,
+  ) {
     const { page, limit } = pagination;
     const skip = (page - 1) * limit;
 
     const [items, total] = await prisma.$transaction([
       prisma.contact.findMany({
-        where: { userId },
+        where,
         orderBy: { id: 'desc' },
         skip,
         take: limit,
       }),
       prisma.contact.count({
-        where: { userId },
+        where,
       }),
     ]);
 
@@ -29,6 +33,28 @@ class ContactService {
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
+  async list(userId: number, pagination: ContactsPaginationInput) {
+    return this.getPaginatedContacts({ userId }, pagination);
+  }
+
+  async search(userId: number, options: ContactsSearchInput) {
+    const { term, ...pagination } = options;
+
+    return this.getPaginatedContacts(
+      {
+        userId,
+        OR: [
+          { firstName: { contains: term } },
+          { lastName: { contains: term } },
+          { email: { contains: term } },
+          { phone: { contains: term } },
+          { address: { contains: term } },
+        ],
+      },
+      pagination,
+    );
   }
 
   async get(id: number, userId: number) {

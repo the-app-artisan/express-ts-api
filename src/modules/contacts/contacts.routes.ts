@@ -10,6 +10,10 @@ router.get('/', (req: Request, res: Response) => {
   return contactsController.list(req, res);
 });
 
+router.get('/search', (req: Request, res: Response) => {
+  return contactsController.search(req, res);
+});
+
 router.get('/:id', (req: Request, res: Response) => {
   return contactsController.get(req, res);
 });
