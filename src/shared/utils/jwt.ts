@@ -18,6 +18,5 @@ export const generateToken = (userId: number): string => {
 
 export const verifyToken = (token: string): AuthTokenPayload => {
   const result = jwt.verify(token, JWT_SECRET) as AuthTokenPayload;
-  console.log(result);
   return result;
 };
